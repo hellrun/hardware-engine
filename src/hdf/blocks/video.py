@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from hdf import Placement
 from hdf.components import (
     resistor_0805,
     capacitor_0805,
@@ -27,31 +28,6 @@ def add_composite_input_channel(
     y: float,
     selected_net: Net,
 ) -> CompositeInputChannel:
-    """
-    Add one selectable composite-video input channel.
-
-    Electrical structure:
-
-        Jx.1
-          |
-       VIDEO_IN
-          |
-         Rx
-          |
-       AFTER_R
-          +------ SJx ------+
-          |                 |
-         Cx                 |
-          |                 |
-       COUPLED_VIDEO --------+
-          |
-        JPx.1
-
-        JPx.2 -> shared SELECTED_VIDEO net
-
-    Jx.2 is intentionally left unconnected for now.
-    It will later join AGND.
-    """
 
     connector = board.add(
         header_1x02(
@@ -62,60 +38,121 @@ def add_composite_input_channel(
         )
     )
 
+    resistor_position = Placement.right_of(
+        connector,
+        8,
+    )
+
     resistor = board.add(
         resistor_0805(
             f"R{index}",
             "49.9R",
-            x=x + 8,
-            y=y,
+            x=resistor_position.x,
+            y=resistor_position.y,
         )
+    )
+
+    capacitor_position = Placement.right_of(
+        resistor,
+        8,
     )
 
     capacitor = board.add(
         capacitor_0805(
             f"C{index}",
             "1uF",
-            x=x + 16,
-            y=y,
+            x=capacitor_position.x,
+            y=capacitor_position.y,
         )
+    )
+
+    jumper_position = Placement.above(
+        capacitor,
+        4,
     )
 
     bypass_jumper = board.add(
         solder_jumper(
             f"SJ{index}",
             "DC BYPASS",
-            x=x + 16,
-            y=y - 4,
+            x=jumper_position.x,
+            y=jumper_position.y,
         )
+    )
+
+    selector_position = Placement.right_of(
+        capacitor,
+        8,
     )
 
     selector = board.add(
         header_1x02(
             f"JP{index}",
             "SELECT",
-            x=x + 24,
-            y=y,
+            x=selector_position.x,
+            y=selector_position.y,
         )
     )
 
-    video_in = Net(f"INPUT{index}_VIDEO_IN")
-    video_in.connect(connector.pad(1))
-    video_in.connect(resistor.pad(1))
-    board.add_net(video_in)
+    video_in = Net(
+        f"INPUT{index}_VIDEO_IN"
+    )
 
-    after_r = Net(f"INPUT{index}_AFTER_R")
-    after_r.connect(resistor.pad(2))
-    after_r.connect(capacitor.pad(1))
-    after_r.connect(bypass_jumper.pad(1))
-    board.add_net(after_r)
+    video_in.connect(
+        connector.pad(1)
+    )
 
-    coupled_video = Net(f"INPUT{index}_COUPLED_VIDEO")
-    coupled_video.connect(capacitor.pad(2))
-    coupled_video.connect(bypass_jumper.pad(2))
-    coupled_video.connect(selector.pad(1))
-    board.add_net(coupled_video)
+    video_in.connect(
+        resistor.pad(1)
+    )
 
-    selected_net.connect(selector.pad(2))
+    board.add_net(
+        video_in
+    )
+
+    after_r = Net(
+        f"INPUT{index}_AFTER_R"
+    )
+
+    after_r.connect(
+        resistor.pad(2)
+    )
+
+    after_r.connect(
+        capacitor.pad(1)
+    )
+
+    after_r.connect(
+        bypass_jumper.pad(1)
+    )
+
+    board.add_net(
+        after_r
+    )
+
+    coupled_video = Net(
+        f"INPUT{index}_COUPLED_VIDEO"
+    )
+
+    coupled_video.connect(
+        capacitor.pad(2)
+    )
+
+    coupled_video.connect(
+        bypass_jumper.pad(2)
+    )
+
+    coupled_video.connect(
+        selector.pad(1)
+    )
+
+    board.add_net(
+        coupled_video
+    )
+
+    selected_net.connect(
+        selector.pad(2)
+    )
 
     return CompositeInputChannel(
         connector=connector,
