@@ -1,3 +1,4 @@
+from hdf.net import Net
 from dataclasses import dataclass, field
 from hdf.component import Component
 
@@ -18,6 +19,35 @@ class Board:
     origin_y: float = 20.0
     mounting_holes: list[MountingHole] = field(default_factory=list)
     components: list[Component] = field(default_factory=list)
+    nets: list[Net] = field(default_factory=list)
+
+    def add_net(self, net: Net) -> Net:
+        if any(existing.name == net.name for existing in self.nets):
+            raise ValueError(f"Duplicate net name: {net.name}")
+
+        component_refs = {component.ref for component in self.components}
+
+        for endpoint in net.endpoints:
+            if endpoint.component not in component_refs:
+                raise ValueError(
+                    f"Net {net.name}: unknown component "
+                    f"{endpoint.component}"
+                )
+
+            component = next(
+                component
+                for component in self.components
+                if component.ref == endpoint.component
+            )
+
+            if endpoint.pad not in component.pads:
+                raise ValueError(
+                    f"Net {net.name}: {endpoint.component} "
+                    f"has no pad {endpoint.pad}"
+                )
+
+        self.nets.append(net)
+        return net
 
     def _check(self, x, y):
         if not (0 <= x <= self.width and 0 <= y <= self.height):
