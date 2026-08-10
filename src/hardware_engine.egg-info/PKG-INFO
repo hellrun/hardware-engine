@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: hardware-engine
+Version: 0.2.0
+Summary: Python hardware description framework for generating KiCad PCB projects
+Requires-Python: >=3.10
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

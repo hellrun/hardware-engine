@@ -1,0 +1,2 @@
+[console_scripts]
+hardware-engine = hdf.cli:main
