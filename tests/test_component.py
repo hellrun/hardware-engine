@@ -29,3 +29,28 @@ def test_board_rejects_component_outside_outline():
 def test_bom_key_groups_value_and_footprint():
     c = resistor_0805("R1", "49.9R", x=10, y=10)
     assert c.bom_key == ("49.9R", "Resistor_SMD:R_0805_2012Metric")
+
+def test_component_pad_reference():
+    r1 = resistor_0805(
+        "R1",
+        "49.9R",
+        x=10,
+        y=10,
+    )
+
+    ref = r1.pad(1)
+
+    assert ref.component == "R1"
+    assert ref.pad == "1"
+
+
+def test_invalid_component_pad_rejected():
+    r1 = resistor_0805(
+        "R1",
+        "49.9R",
+        x=10,
+        y=10,
+    )
+
+    with pytest.raises(ValueError):
+        r1.pad(3)
