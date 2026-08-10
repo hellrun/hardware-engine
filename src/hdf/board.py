@@ -1,7 +1,5 @@
-from __future__ import annotations
 from dataclasses import dataclass, field
 from hdf.component import Component
-from hdf.geometry import Position
 
 @dataclass(frozen=True)
 class MountingHole:
@@ -21,30 +19,27 @@ class Board:
     mounting_holes: list[MountingHole] = field(default_factory=list)
     components: list[Component] = field(default_factory=list)
 
-    def add_mounting_hole(self, ref: str, x: float, y: float, diameter: float = 3.2) -> MountingHole:
-        self._validate_point(Position(x, y))
-        hole = MountingHole(ref=ref, x=x, y=y, diameter=diameter)
+    def _check(self, x, y):
+        if not (0 <= x <= self.width and 0 <= y <= self.height):
+            raise ValueError(f"Point ({x},{y}) outside board")
+
+    def add_mounting_hole(self, ref, x, y, diameter=3.2):
+        self._check(x, y)
+        hole = MountingHole(ref, x, y, diameter)
         self.mounting_holes.append(hole)
         return hole
 
-    def add(self, component: Component) -> Component:
-        self._validate_point(component.position)
-        if any(existing.ref == component.ref for existing in self.components):
-            raise ValueError(f"Duplicate reference designator: {component.ref}")
+    def add(self, component):
+        self._check(component.position.x, component.position.y)
+        if any(c.ref == component.ref for c in self.components):
+            raise ValueError(f"Duplicate reference: {component.ref}")
         self.components.append(component)
         return component
 
-    def _validate_point(self, position: Position) -> None:
-        if not (0 <= position.x <= self.width and 0 <= position.y <= self.height):
-            raise ValueError(
-                f"Point ({position.x}, {position.y}) is outside "
-                f"{self.width} x {self.height} mm board"
-            )
-
     @property
-    def right(self) -> float:
+    def right(self):
         return self.origin_x + self.width
 
     @property
-    def bottom(self) -> float:
+    def bottom(self):
         return self.origin_y + self.height

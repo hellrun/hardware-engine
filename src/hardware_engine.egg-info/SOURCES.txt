@@ -13,8 +13,11 @@ src/hdf/component.py
 src/hdf/geometry.py
 src/hdf/loader.py
 src/hdf/components/__init__.py
+src/hdf/components/connectors.py
+src/hdf/components/misc.py
 src/hdf/components/passives.py
 src/hdf/exporters/__init__.py
 src/hdf/exporters/kicad.py
 tests/test_board.py
 tests/test_component.py
+tests/test_primitives.py
