@@ -48,7 +48,10 @@ class KiCadPCBExporter:
   (version {self.VERSION})
   (generator "hardware-engine")
 
-  (general (thickness 1.6))
+  (general
+    (thickness 1.6)
+  )
+
   (paper "A4")
 
   (layers
@@ -68,7 +71,10 @@ class KiCadPCBExporter:
   (gr_rect
     (start {f(board.origin_x)} {f(board.origin_y)})
     (end {f(board.right)} {f(board.bottom)})
-    (stroke (width 0.25) (type default))
+    (stroke
+      (width 0.25)
+      (type default)
+    )
     (fill none)
     (layer "Edge.Cuts")
   )
@@ -95,7 +101,10 @@ class KiCadPCBExporter:
         )
 
     def component(self, board, component, net_lookup):
-        if component.kind in ("resistor_0805", "capacitor_0805"):
+        if component.kind in (
+            "resistor_0805",
+            "capacitor_0805",
+        ):
             return self.smd0805(
                 board,
                 component,
@@ -132,7 +141,17 @@ class KiCadPCBExporter:
                 net_lookup,
             )
 
-        raise NotImplementedError(component.kind)
+        if component.kind == "ad8055_soic8":
+            return self.soic8(
+                board,
+                component,
+                net_lookup,
+            )
+
+        raise NotImplementedError(
+            f"No KiCad renderer for component kind "
+            f"{component.kind!r}"
+        )
 
     def pad_net(self, component, pad, net_lookup):
         entry = net_lookup.get(
@@ -203,7 +222,13 @@ class KiCadPCBExporter:
     )
   )'''
 
-    def header(self, board, component, count, net_lookup):
+    def header(
+        self,
+        board,
+        component,
+        count,
+        net_lookup,
+    ):
         x, y = self.xy(board, component)
 
         pads = []
@@ -256,7 +281,12 @@ class KiCadPCBExporter:
 {chr(10).join(pads)}
   )'''
 
-    def testpoint(self, board, component, net_lookup):
+    def testpoint(
+        self,
+        board,
+        component,
+        net_lookup,
+    ):
         x, y = self.xy(board, component)
 
         pad_net = self.pad_net(
@@ -299,7 +329,12 @@ class KiCadPCBExporter:
     )
   )'''
 
-    def jumper(self, board, component, net_lookup):
+    def jumper(
+        self,
+        board,
+        component,
+        net_lookup,
+    ):
         x, y = self.xy(board, component)
 
         pad1_net = self.pad_net(
@@ -343,6 +378,90 @@ class KiCadPCBExporter:
       (roundrect_rratio 0.2)
       {pad2_net}
     )
+  )'''
+
+    def soic8(
+        self,
+        board,
+        component,
+        net_lookup,
+    ):
+        x, y = self.xy(board, component)
+
+        # Nominal SOIC-8 geometry:
+        # body approx. 3.9 x 4.9 mm
+        # pin pitch 1.27 mm
+        # pin 1 upper-left, numbered counter-clockwise.
+
+        pads = []
+
+        for pad_number, (
+            pad_x,
+            pad_y,
+        ) in component.pad_geometry.items():
+            pad_net = self.pad_net(
+                component,
+                pad_number,
+                net_lookup,
+            )
+
+            pads.append(
+                f'''    (pad "{pad_number}" smd roundrect
+      (at {f(pad_x)} {f(pad_y)})
+      (size 1.75 0.6)
+      (layers "F.Cu" "F.Paste" "F.Mask")
+      (roundrect_rratio 0.25)
+      {pad_net}
+    )'''
+            )
+
+        return f'''  (footprint "{component.footprint}"
+    (layer "F.Cu")
+    (at {f(x)} {f(y)} {f(component.rotation)})
+
+    (property "Reference" "{component.ref}"
+      (at 0 -3.6)
+      (layer "F.SilkS")
+    )
+
+    (property "Value" "{component.value}"
+      (at 0 3.6)
+      (layer "F.Fab")
+    )
+
+    (fp_rect
+      (start -1.95 -2.45)
+      (end 1.95 2.45)
+      (stroke
+        (width 0.12)
+        (type default)
+      )
+      (fill none)
+      (layer "F.Fab")
+    )
+
+    (fp_line
+      (start -1.95 -2.45)
+      (end 1.95 -2.45)
+      (stroke
+        (width 0.15)
+        (type default)
+      )
+      (layer "F.SilkS")
+    )
+
+    (fp_circle
+      (center -1.2 -1.7)
+      (end -0.9 -1.7)
+      (stroke
+        (width 0.15)
+        (type default)
+      )
+      (fill none)
+      (layer "F.SilkS")
+    )
+
+{chr(10).join(pads)}
   )'''
 
     def hole(self, board, hole):

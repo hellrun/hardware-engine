@@ -22,6 +22,9 @@ class Component:
     layer: BoardLayer = BoardLayer.FRONT
     kind: str = "generic"
     pads: tuple[str, ...] = ()
+    pad_geometry: dict[str, tuple[float, float]] = field(
+    default_factory=dict
+)
     pin_names: Mapping[str, str] = field(default_factory=dict)
     fields: Mapping[str, str] = field(default_factory=dict)
 
