@@ -22,6 +22,7 @@ class Component:
     layer: BoardLayer = BoardLayer.FRONT
     kind: str = "generic"
     pads: tuple[str, ...] = ()
+    pin_names: Mapping[str, str] = field(default_factory=dict)
     fields: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self):
@@ -41,6 +42,12 @@ class Component:
             "rotation",
             float(self.rotation) % 360.0,
         )
+
+        for pad in self.pin_names:
+            if pad not in self.pads:
+                raise ValueError(
+                    f"{self.ref}: pin name defined for unknown pad {pad}"
+                )
 
     @property
     def bom_key(self):
@@ -64,3 +71,22 @@ class Component:
             component=self.ref,
             pad=pad,
         )
+
+    def pin(self, name: str):
+        matches = [
+            pad
+            for pad, pin_name in self.pin_names.items()
+            if pin_name == name
+        ]
+
+        if not matches:
+            raise ValueError(
+                f"{self.ref}: unknown pin name {name!r}"
+            )
+
+        if len(matches) > 1:
+            raise ValueError(
+                f"{self.ref}: pin name {name!r} is ambiguous"
+            )
+
+        return self.pad(matches[0])
