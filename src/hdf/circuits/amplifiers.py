@@ -1,13 +1,16 @@
 from dataclasses import dataclass
 
-from hdf import Placement
 from hdf.components import (
     resistor_0805,
     capacitor_0805,
     ad8055_soic8,
 )
+from hdf.constraints import (
+    KeepClose,
+    KeepShort,
+)
+from hdf.layouts import HighSpeedOpAmpLayout
 from hdf.net import Net
-from hdf.constraints import KeepClose, KeepShort
 
 
 @dataclass(frozen=True)
@@ -53,21 +56,38 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # Gain network
-    #
-    # Non-inverting gain:
-    #
-    #        Av = 1 + Rf / Rg
-    #
-    # With Rf = Rg = 499R:
-    #
-    #        Av = 2
+    # High-speed analogue layout strategy
     # --------------------------------------------------------------
 
-    gain_position = Placement.below(
-        opamp,
-        7,
+    layout = HighSpeedOpAmpLayout()
+
+    gain_position = layout.gain_resistor(
+        opamp
     )
+
+    feedback_position = layout.feedback_resistor(
+        opamp
+    )
+
+    positive_decoupler_position = (
+        layout.positive_decoupler(
+            opamp
+        )
+    )
+
+    negative_decoupler_position = (
+        layout.negative_decoupler(
+            opamp
+        )
+    )
+
+    # --------------------------------------------------------------
+    # Gain network
+    #
+    # Av = 1 + Rf / Rg
+    #
+    # Rf = Rg = 499R -> Av = 2
+    # --------------------------------------------------------------
 
     gain_resistor = board.add(
         resistor_0805(
@@ -77,11 +97,6 @@ def add_non_inverting_amplifier(
             y=gain_position.y,
             rotation=90,
         )
-    )
-
-    feedback_position = Placement.right_of(
-        gain_resistor,
-        6,
     )
 
     feedback_resistor = board.add(
@@ -98,11 +113,6 @@ def add_non_inverting_amplifier(
     # Local supply decoupling
     # --------------------------------------------------------------
 
-    positive_decoupler_position = Placement.above(
-        opamp,
-        6,
-    )
-
     positive_decoupler = board.add(
         capacitor_0805(
             "C4",
@@ -110,11 +120,6 @@ def add_non_inverting_amplifier(
             x=positive_decoupler_position.x,
             y=positive_decoupler_position.y,
         )
-    )
-
-    negative_decoupler_position = Placement.below(
-        opamp,
-        12,
     )
 
     negative_decoupler = board.add(
@@ -194,6 +199,45 @@ def add_non_inverting_amplifier(
         negative_decoupler.pad(2)
     )
 
+    # --------------------------------------------------------------
+    # Analogue layout constraints
+    #
+    # At present the checker measures between component origins,
+    # rather than exact pad geometry. 4.5 mm therefore represents
+    # the compact physical cluster, not a literal pin-to-part gap.
+    # --------------------------------------------------------------
+
+    board.add_constraint(
+        KeepClose(
+            component=feedback_resistor.ref,
+            target=f"{opamp.ref}:-IN",
+            max_distance_mm=4.5,
+        )
+    )
+
+    board.add_constraint(
+        KeepClose(
+            component=positive_decoupler.ref,
+            target=f"{opamp.ref}:+VS",
+            max_distance_mm=4.5,
+        )
+    )
+
+    board.add_constraint(
+        KeepClose(
+            component=negative_decoupler.ref,
+            target=f"{opamp.ref}:-VS",
+            max_distance_mm=4.5,
+        )
+    )
+
+    board.add_constraint(
+        KeepShort(
+            net=feedback_net.name,
+            max_length_mm=5.0,
+        )
+    )
+
     return NonInvertingAmplifier(
         opamp=opamp,
         gain_resistor=gain_resistor,
@@ -206,35 +250,4 @@ def add_non_inverting_amplifier(
         positive_supply=positive_supply,
         negative_supply=negative_supply,
         ground=ground,
-    )
-
-    board.add_constraint(
-        KeepClose(
-            component=feedback_resistor.ref,
-            target=f"{opamp.ref}:-IN",
-            max_distance_mm=2.0,
-        )
-    )
-    
-    board.add_constraint(
-        KeepClose(
-            component=positive_decoupler.ref,
-            target=f"{opamp.ref}:+VS",
-            max_distance_mm=2.0,
-        )
-    )
-    
-    board.add_constraint(
-        KeepClose(
-            component=negative_decoupler.ref,
-            target=f"{opamp.ref}:-VS",
-            max_distance_mm=2.0,
-        )
-    )
-    
-    board.add_constraint(
-        KeepShort(
-            net=feedback_net.name,
-            max_length_mm=5.0,
-        )
     )

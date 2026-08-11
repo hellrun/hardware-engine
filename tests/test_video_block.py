@@ -1,5 +1,5 @@
 from hdf import Board
-from hdf.blocks import add_composite_input_channel
+from hdf.circuits import add_composite_input_channel
 from hdf.net import Net
 
 
