@@ -7,6 +7,7 @@ from hdf.components import (
     ad8055_soic8,
 )
 from hdf.net import Net
+from hdf.constraints import KeepClose, KeepShort
 
 
 @dataclass(frozen=True)
@@ -205,4 +206,35 @@ def add_non_inverting_amplifier(
         positive_supply=positive_supply,
         negative_supply=negative_supply,
         ground=ground,
+    )
+
+    board.add_constraint(
+        KeepClose(
+            component=feedback_resistor.ref,
+            target=f"{opamp.ref}:-IN",
+            max_distance_mm=2.0,
+        )
+    )
+    
+    board.add_constraint(
+        KeepClose(
+            component=positive_decoupler.ref,
+            target=f"{opamp.ref}:+VS",
+            max_distance_mm=2.0,
+        )
+    )
+    
+    board.add_constraint(
+        KeepClose(
+            component=negative_decoupler.ref,
+            target=f"{opamp.ref}:-VS",
+            max_distance_mm=2.0,
+        )
+    )
+    
+    board.add_constraint(
+        KeepShort(
+            net=feedback_net.name,
+            max_length_mm=5.0,
+        )
     )

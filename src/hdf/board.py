@@ -20,6 +20,7 @@ class Board:
     mounting_holes: list[MountingHole] = field(default_factory=list)
     components: list[Component] = field(default_factory=list)
     nets: list[Net] = field(default_factory=list)
+    constraints: list = field(default_factory=list)
 
     def add_net(self, net: Net) -> Net:
         if any(existing.name == net.name for existing in self.nets):
@@ -73,3 +74,7 @@ class Board:
     @property
     def bottom(self):
         return self.origin_y + self.height
+
+    def add_constraint(self, constraint):
+        self.constraints.append(constraint)
+        return constraint
