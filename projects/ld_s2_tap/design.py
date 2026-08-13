@@ -65,6 +65,34 @@ def build_board():
     )
 
     # --------------------------------------------------------------
+    # Register shared nets early.
+    #
+    # Circuit builders retain references to these Net objects and
+    # populate their endpoints later. Registering them now allows
+    # routing policies to generate copper during circuit construction.
+    # --------------------------------------------------------------
+
+    board.add_net(
+        selected_video
+    )
+
+    board.add_net(
+        amplifier_output
+    )
+
+    board.add_net(
+        plus_5v
+    )
+
+    board.add_net(
+        minus_5v
+    )
+
+    board.add_net(
+        agnd
+    )
+
+    # --------------------------------------------------------------
     # Input channel 1
     #
     # CN13 pin 3
@@ -253,32 +281,6 @@ def build_board():
 
     agnd.connect(
         c7.pad(2)
-    )
-
-    # --------------------------------------------------------------
-    # Register shared nets
-    #
-    # Private circuit nets are registered by their constructors.
-    # --------------------------------------------------------------
-
-    board.add_net(
-        selected_video
-    )
-
-    board.add_net(
-        amplifier_output
-    )
-
-    board.add_net(
-        plus_5v
-    )
-
-    board.add_net(
-        minus_5v
-    )
-
-    board.add_net(
-        agnd
     )
 
     return board

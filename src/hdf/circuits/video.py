@@ -10,6 +10,8 @@ from hdf.components import (
 )
 from hdf.layouts import HighSpeedOpAmpLayout
 from hdf.net import Net
+from hdf.constraints import KeepShort
+from hdf.routers import OutputRouter
 
 
 @dataclass(frozen=True)
@@ -308,6 +310,39 @@ def add_75ohm_video_output(
 
     board.add_net(
         output_net
+    )
+
+    # --------------------------------------------------------------
+    # Engineering constraints
+    # --------------------------------------------------------------
+
+    board.add_constraint(
+        KeepShort(
+            net=amplifier_output_net.name,
+            max_length_mm=12.0,
+        )
+    )
+
+    board.add_constraint(
+        KeepShort(
+            net=output_net.name,
+            max_length_mm=13.0,
+        )
+    )
+
+    # --------------------------------------------------------------
+    # Output routing policy
+    # --------------------------------------------------------------
+
+    OutputRouter().route(
+        board,
+        opamp=amplifier.opamp,
+        pre_testpoint=pre_termination_testpoint,
+        series_resistor=series_resistor,
+        output_testpoint=output_testpoint,
+        connector=connector,
+        amplifier_output_net=amplifier_output_net,
+        video_output_net=output_net,
     )
 
     return VideoOutput75Ohm(

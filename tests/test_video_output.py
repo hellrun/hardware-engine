@@ -7,11 +7,53 @@ from hdf.net import Net
 
 
 def build_test_amplifier(board):
-    input_net = Net("INPUT")
-    amp_out = Net("AMPLIFIER_OUTPUT")
-    plus = Net("+5V")
-    minus = Net("-5V")
-    ground = Net("AGND")
+    input_net = Net(
+        "INPUT"
+    )
+
+    amp_out = Net(
+        "AMPLIFIER_OUTPUT"
+    )
+
+    plus = Net(
+        "+5V"
+    )
+
+    minus = Net(
+        "-5V"
+    )
+
+    ground = Net(
+        "AGND"
+    )
+
+    # --------------------------------------------------------------
+    # Shared nets must be registered before circuit routing occurs.
+    #
+    # Circuit builders populate these Net objects with endpoints,
+    # while routing policies require the nets to already exist on
+    # the Board.
+    # --------------------------------------------------------------
+
+    board.add_net(
+        input_net
+    )
+
+    board.add_net(
+        amp_out
+    )
+
+    board.add_net(
+        plus
+    )
+
+    board.add_net(
+        minus
+    )
+
+    board.add_net(
+        ground
+    )
 
     amplifier = add_non_inverting_amplifier(
         board,
@@ -104,3 +146,45 @@ def test_75ohm_video_output_connections():
         output.output_net.name
         == "VIDEO_OUT"
     )
+
+
+def test_75ohm_video_output_is_routed():
+    board = Board(
+        "test",
+        width=100,
+        height=50,
+    )
+
+    amplifier, amp_out, ground = build_test_amplifier(
+        board
+    )
+
+    output = add_75ohm_video_output(
+        board,
+        amplifier=amplifier,
+        amplifier_output_net=amp_out,
+        ground=ground,
+    )
+
+    amp_tracks = [
+        track
+        for track in board.tracks
+        if track.net == "AMPLIFIER_OUTPUT"
+    ]
+
+    video_tracks = [
+        track
+        for track in board.tracks
+        if track.net == "VIDEO_OUT"
+    ]
+
+    assert len(amp_tracks) == 2
+    assert len(video_tracks) == 2
+
+    assert all(
+        track.length > 0
+        for track in amp_tracks
+        + video_tracks
+    )
+
+    assert output.output_net.name == "VIDEO_OUT"

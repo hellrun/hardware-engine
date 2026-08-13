@@ -21,22 +21,22 @@
   )
 
   (net 0 "")
-  (net 1 "INPUT1_VIDEO_IN")
-  (net 2 "INPUT1_AFTER_R")
-  (net 3 "INPUT1_COUPLED_VIDEO")
-  (net 4 "INPUT2_VIDEO_IN")
-  (net 5 "INPUT2_AFTER_R")
-  (net 6 "INPUT2_COUPLED_VIDEO")
-  (net 7 "INPUT3_VIDEO_IN")
-  (net 8 "INPUT3_AFTER_R")
-  (net 9 "INPUT3_COUPLED_VIDEO")
-  (net 10 "U1_FEEDBACK")
-  (net 11 "VIDEO_OUT")
-  (net 12 "SELECTED_VIDEO")
-  (net 13 "AMPLIFIER_OUTPUT")
-  (net 14 "+5V")
-  (net 15 "-5V")
-  (net 16 "AGND")
+  (net 1 "SELECTED_VIDEO")
+  (net 2 "AMPLIFIER_OUTPUT")
+  (net 3 "+5V")
+  (net 4 "-5V")
+  (net 5 "AGND")
+  (net 6 "INPUT1_VIDEO_IN")
+  (net 7 "INPUT1_AFTER_R")
+  (net 8 "INPUT1_COUPLED_VIDEO")
+  (net 9 "INPUT2_VIDEO_IN")
+  (net 10 "INPUT2_AFTER_R")
+  (net 11 "INPUT2_COUPLED_VIDEO")
+  (net 12 "INPUT3_VIDEO_IN")
+  (net 13 "INPUT3_AFTER_R")
+  (net 14 "INPUT3_COUPLED_VIDEO")
+  (net 15 "U1_FEEDBACK")
+  (net 16 "VIDEO_OUT")
 
   (gr_rect
     (start 20 20)
@@ -226,14 +226,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 1 "INPUT1_VIDEO_IN")
+      (net 6 "INPUT1_VIDEO_IN")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
@@ -266,7 +266,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 1 "INPUT1_VIDEO_IN")
+      (net 6 "INPUT1_VIDEO_IN")
     )
 
     (pad "2" smd roundrect
@@ -274,7 +274,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 2 "INPUT1_AFTER_R")
+      (net 7 "INPUT1_AFTER_R")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -307,7 +307,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 2 "INPUT1_AFTER_R")
+      (net 7 "INPUT1_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -315,7 +315,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 3 "INPUT1_COUPLED_VIDEO")
+      (net 8 "INPUT1_COUPLED_VIDEO")
     )
   )
   (footprint "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm"
@@ -337,7 +337,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 2 "INPUT1_AFTER_R")
+      (net 7 "INPUT1_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -345,7 +345,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 3 "INPUT1_COUPLED_VIDEO")
+      (net 8 "INPUT1_COUPLED_VIDEO")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -378,14 +378,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 3 "INPUT1_COUPLED_VIDEO")
+      (net 8 "INPUT1_COUPLED_VIDEO")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 12 "SELECTED_VIDEO")
+      (net 1 "SELECTED_VIDEO")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -418,14 +418,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 4 "INPUT2_VIDEO_IN")
+      (net 9 "INPUT2_VIDEO_IN")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
@@ -458,7 +458,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 4 "INPUT2_VIDEO_IN")
+      (net 9 "INPUT2_VIDEO_IN")
     )
 
     (pad "2" smd roundrect
@@ -466,7 +466,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 5 "INPUT2_AFTER_R")
+      (net 10 "INPUT2_AFTER_R")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -499,7 +499,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 5 "INPUT2_AFTER_R")
+      (net 10 "INPUT2_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -507,7 +507,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 6 "INPUT2_COUPLED_VIDEO")
+      (net 11 "INPUT2_COUPLED_VIDEO")
     )
   )
   (footprint "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm"
@@ -529,7 +529,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 5 "INPUT2_AFTER_R")
+      (net 10 "INPUT2_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -537,7 +537,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 6 "INPUT2_COUPLED_VIDEO")
+      (net 11 "INPUT2_COUPLED_VIDEO")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -570,14 +570,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 6 "INPUT2_COUPLED_VIDEO")
+      (net 11 "INPUT2_COUPLED_VIDEO")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 12 "SELECTED_VIDEO")
+      (net 1 "SELECTED_VIDEO")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -610,14 +610,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 7 "INPUT3_VIDEO_IN")
+      (net 12 "INPUT3_VIDEO_IN")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
@@ -650,7 +650,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 7 "INPUT3_VIDEO_IN")
+      (net 12 "INPUT3_VIDEO_IN")
     )
 
     (pad "2" smd roundrect
@@ -658,7 +658,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 8 "INPUT3_AFTER_R")
+      (net 13 "INPUT3_AFTER_R")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -691,7 +691,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 8 "INPUT3_AFTER_R")
+      (net 13 "INPUT3_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -699,7 +699,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 9 "INPUT3_COUPLED_VIDEO")
+      (net 14 "INPUT3_COUPLED_VIDEO")
     )
   )
   (footprint "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm"
@@ -721,7 +721,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 8 "INPUT3_AFTER_R")
+      (net 13 "INPUT3_AFTER_R")
     )
 
     (pad "2" smd roundrect
@@ -729,7 +729,7 @@
       (size 1 1.5)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 9 "INPUT3_COUPLED_VIDEO")
+      (net 14 "INPUT3_COUPLED_VIDEO")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -762,14 +762,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 9 "INPUT3_COUPLED_VIDEO")
+      (net 14 "INPUT3_COUPLED_VIDEO")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 12 "SELECTED_VIDEO")
+      (net 1 "SELECTED_VIDEO")
     )
   )
   (footprint "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm"
@@ -802,7 +802,7 @@
       (size 2.2 2.2)
       (drill 0.7)
       (layers "*.Cu" "*.Mask")
-      (net 12 "SELECTED_VIDEO")
+      (net 1 "SELECTED_VIDEO")
     )
   )
   (footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -863,21 +863,21 @@
       (size 1.75 0.6)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.25)
-      (net 10 "U1_FEEDBACK")
+      (net 15 "U1_FEEDBACK")
     )
     (pad "3" smd roundrect
       (at -2.475 0.635)
       (size 1.75 0.6)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.25)
-      (net 12 "SELECTED_VIDEO")
+      (net 1 "SELECTED_VIDEO")
     )
     (pad "4" smd roundrect
       (at -2.475 1.905)
       (size 1.75 0.6)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.25)
-      (net 15 "-5V")
+      (net 4 "-5V")
     )
     (pad "5" smd roundrect
       (at 2.475 1.905)
@@ -891,14 +891,14 @@
       (size 1.75 0.6)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.25)
-      (net 13 "AMPLIFIER_OUTPUT")
+      (net 2 "AMPLIFIER_OUTPUT")
     )
     (pad "7" smd roundrect
       (at 2.475 -0.635)
       (size 1.75 0.6)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.25)
-      (net 14 "+5V")
+      (net 3 "+5V")
     )
     (pad "8" smd roundrect
       (at 2.475 -1.905)
@@ -938,7 +938,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 10 "U1_FEEDBACK")
+      (net 15 "U1_FEEDBACK")
     )
 
     (pad "2" smd roundrect
@@ -946,7 +946,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
@@ -979,7 +979,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 10 "U1_FEEDBACK")
+      (net 15 "U1_FEEDBACK")
     )
 
     (pad "2" smd roundrect
@@ -987,7 +987,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 13 "AMPLIFIER_OUTPUT")
+      (net 2 "AMPLIFIER_OUTPUT")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -1020,7 +1020,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 14 "+5V")
+      (net 3 "+5V")
     )
 
     (pad "2" smd roundrect
@@ -1028,7 +1028,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -1061,7 +1061,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 15 "-5V")
+      (net 4 "-5V")
     )
 
     (pad "2" smd roundrect
@@ -1069,7 +1069,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm"
@@ -1102,7 +1102,7 @@
       (size 2.2 2.2)
       (drill 0.7)
       (layers "*.Cu" "*.Mask")
-      (net 13 "AMPLIFIER_OUTPUT")
+      (net 2 "AMPLIFIER_OUTPUT")
     )
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
@@ -1135,7 +1135,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 13 "AMPLIFIER_OUTPUT")
+      (net 2 "AMPLIFIER_OUTPUT")
     )
 
     (pad "2" smd roundrect
@@ -1143,7 +1143,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 11 "VIDEO_OUT")
+      (net 16 "VIDEO_OUT")
     )
   )
   (footprint "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm"
@@ -1176,7 +1176,7 @@
       (size 2.2 2.2)
       (drill 0.7)
       (layers "*.Cu" "*.Mask")
-      (net 11 "VIDEO_OUT")
+      (net 16 "VIDEO_OUT")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
@@ -1209,14 +1209,14 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 11 "VIDEO_OUT")
+      (net 16 "VIDEO_OUT")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
@@ -1249,21 +1249,21 @@
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 14 "+5V")
+      (net 3 "+5V")
     )
     (pad "2" thru_hole oval
       (at 0 2.54)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
     (pad "3" thru_hole oval
       (at 0 5.08)
       (size 1.7 1.7)
       (drill 1)
       (layers "*.Cu" "*.Mask")
-      (net 15 "-5V")
+      (net 4 "-5V")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -1296,7 +1296,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 14 "+5V")
+      (net 3 "+5V")
     )
 
     (pad "2" smd roundrect
@@ -1304,7 +1304,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
@@ -1337,7 +1337,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 15 "-5V")
+      (net 4 "-5V")
     )
 
     (pad "2" smd roundrect
@@ -1345,7 +1345,7 @@
       (size 1 1.4)
       (layers "F.Cu" "F.Paste" "F.Mask")
       (roundrect_rratio 0.2)
-      (net 16 "AGND")
+      (net 5 "AGND")
     )
   )
   (segment
@@ -1353,20 +1353,48 @@
       (end 59.775 47.365)
       (width 0.25)
       (layer "F.Cu")
-      (net 10)
+      (net 15)
     )
   (segment
       (start 59.775 47.365)
       (end 61.5 47.05)
       (width 0.25)
       (layer "F.Cu")
-      (net 10)
+      (net 15)
     )
   (segment
       (start 59.775 47.365)
       (end 58.5 50.05)
       (width 0.25)
       (layer "F.Cu")
-      (net 10)
+      (net 15)
+    )
+  (segment
+      (start 65.475 48.635)
+      (end 70 48)
+      (width 0.4)
+      (layer "F.Cu")
+      (net 2)
+    )
+  (segment
+      (start 70 48)
+      (end 75.05 48)
+      (width 0.4)
+      (layer "F.Cu")
+      (net 2)
+    )
+  (segment
+      (start 76.95 48)
+      (end 82 48)
+      (width 0.4)
+      (layer "F.Cu")
+      (net 16)
+    )
+  (segment
+      (start 82 48)
+      (end 88 48)
+      (width 0.4)
+      (layer "F.Cu")
+      (net 16)
     )
 )

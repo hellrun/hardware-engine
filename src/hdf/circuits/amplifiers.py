@@ -9,10 +9,9 @@ from hdf.constraints import (
     KeepClose,
     KeepShort,
 )
-from hdf.geometry import Position
 from hdf.layouts import HighSpeedOpAmpLayout
 from hdf.net import Net
-from hdf.routing import Track
+from hdf.routers import FeedbackRouter
 
 
 @dataclass(frozen=True)
@@ -101,7 +100,7 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # Local supply decoupling
+    # Local decoupling
     # --------------------------------------------------------------
 
     positive_position = layout.positive_decoupler(
@@ -131,7 +130,7 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # Signal connections
+    # Signal connectivity
     # --------------------------------------------------------------
 
     input_net.connect(
@@ -171,7 +170,7 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # Supply connections
+    # Supply connectivity
     # --------------------------------------------------------------
 
     positive_supply.connect(
@@ -199,70 +198,7 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # First real routed copper: U1 feedback node
-    #
-    # Route all three endpoints:
-    #
-    #             R7.1
-    #               \
-    #                junction ---- U1 -IN
-    #               /
-    #             R6.1
-    #
-    # Coordinates come entirely from physical pad geometry.
-    # --------------------------------------------------------------
-
-    minus_input = opamp.pin_position(
-        "-IN"
-    )
-
-    feedback_pad = feedback_resistor.pad_position(
-        "1"
-    )
-
-    gain_pad = gain_resistor.pad_position(
-        "1"
-    )
-
-    junction = Position(
-        minus_input.x - 0.75,
-        minus_input.y,
-    )
-
-    feedback_track_width = 0.25
-
-    board.add_track(
-        Track(
-            net=feedback_net.name,
-            start=minus_input,
-            end=junction,
-            width=feedback_track_width,
-            layer="F.Cu",
-        )
-    )
-
-    board.add_track(
-        Track(
-            net=feedback_net.name,
-            start=junction,
-            end=feedback_pad,
-            width=feedback_track_width,
-            layer="F.Cu",
-        )
-    )
-
-    board.add_track(
-        Track(
-            net=feedback_net.name,
-            start=junction,
-            end=gain_pad,
-            width=feedback_track_width,
-            layer="F.Cu",
-        )
-    )
-
-    # --------------------------------------------------------------
-    # Analogue layout constraints
+    # Engineering constraints
     # --------------------------------------------------------------
 
     board.add_constraint(
@@ -294,6 +230,18 @@ def add_non_inverting_amplifier(
             net=feedback_net.name,
             max_length_mm=10.0,
         )
+    )
+
+    # --------------------------------------------------------------
+    # Routing policy
+    # --------------------------------------------------------------
+
+    FeedbackRouter().route(
+        board,
+        opamp=opamp,
+        feedback_resistor=feedback_resistor,
+        gain_resistor=gain_resistor,
+        net=feedback_net,
     )
 
     return NonInvertingAmplifier(

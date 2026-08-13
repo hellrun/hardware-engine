@@ -11,6 +11,9 @@ def make_test_point(ref, value, *, x, y, rotation=0, layer=BoardLayer.FRONT, fie
         layer=layer,
         kind="test_point",
         pads=("1",),
+        pad_geometry={
+            "1": (0.0, 0.0),
+        },
         fields=fields or {},
     )
 

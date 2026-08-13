@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 from hdf.component import Component
-from hdf.net import Net
+from hdf.net import Net, PadRef
 from hdf.routing import Track
 
 
@@ -81,7 +81,88 @@ class Board:
 
         return net
 
-    def add_track(self, track: Track) -> Track:
+    def net_for(
+        self,
+        endpoint: PadRef,
+    ) -> Net:
+        """
+        Return the net connected to an endpoint.
+
+        Raises ValueError if the endpoint is not connected.
+
+        Raises ValueError if the endpoint appears on more than
+        one net, since that represents an invalid board model.
+        """
+
+        matches = [
+            net
+            for net in self.nets
+            if endpoint in net.endpoints
+        ]
+
+        if not matches:
+            raise ValueError(
+                f"No net connected to "
+                f"{endpoint.component}:{endpoint.pad}"
+            )
+
+        if len(matches) > 1:
+            names = ", ".join(
+                net.name
+                for net in matches
+            )
+
+            raise ValueError(
+                f"{endpoint.component}:{endpoint.pad} "
+                f"is connected to multiple nets: {names}"
+            )
+
+        return matches[0]
+
+    def endpoints_for(
+        self,
+        net: Net | str,
+    ) -> tuple[PadRef, ...]:
+        """
+        Return every endpoint attached to a net.
+
+        The net may be supplied either as a Net object or by name.
+        """
+
+        if isinstance(
+            net,
+            str,
+        ):
+            matches = [
+                existing
+                for existing in self.nets
+                if existing.name == net
+            ]
+
+            if not matches:
+                raise ValueError(
+                    f"Unknown net: {net}"
+                )
+
+            selected = matches[0]
+
+        else:
+            if net not in self.nets:
+                raise ValueError(
+                    f"Net not registered with board: "
+                    f"{net.name}"
+                )
+
+            selected = net
+
+        return tuple(
+            selected.endpoints
+        )
+
+    def add_track(
+        self,
+        track: Track,
+    ) -> Track:
         if not any(
             net.name == track.net
             for net in self.nets
@@ -111,14 +192,21 @@ class Board:
 
         return track
 
-    def add_constraint(self, constraint):
+    def add_constraint(
+        self,
+        constraint,
+    ):
         self.constraints.append(
             constraint
         )
 
         return constraint
 
-    def _check(self, x, y):
+    def _check(
+        self,
+        x,
+        y,
+    ):
         if not (
             0 <= x <= self.width
             and 0 <= y <= self.height
@@ -152,7 +240,10 @@ class Board:
 
         return hole
 
-    def add(self, component):
+    def add(
+        self,
+        component,
+    ):
         self._check(
             component.position.x,
             component.position.y,
@@ -174,8 +265,14 @@ class Board:
 
     @property
     def right(self):
-        return self.origin_x + self.width
+        return (
+            self.origin_x
+            + self.width
+        )
 
     @property
     def bottom(self):
-        return self.origin_y + self.height
+        return (
+            self.origin_y
+            + self.height
+        )
