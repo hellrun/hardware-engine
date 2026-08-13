@@ -5,8 +5,10 @@ from hdf.components import (
     resistor_0805,
     capacitor_0805,
     header_1x02,
+    make_test_point,
     solder_jumper,
 )
+from hdf.layouts import HighSpeedOpAmpLayout
 from hdf.net import Net
 
 
@@ -17,6 +19,15 @@ class CompositeInputChannel:
     capacitor: object
     bypass_jumper: object
     selector: object
+
+
+@dataclass(frozen=True)
+class VideoOutput75Ohm:
+    series_resistor: object
+    pre_termination_testpoint: object
+    output_testpoint: object
+    connector: object
+    output_net: Net
 
 
 def add_composite_input_channel(
@@ -160,4 +171,149 @@ def add_composite_input_channel(
         capacitor=capacitor,
         bypass_jumper=bypass_jumper,
         selector=selector,
+    )
+
+
+def add_75ohm_video_output(
+    board,
+    *,
+    amplifier,
+    amplifier_output_net: Net,
+    ground: Net,
+) -> VideoOutput75Ohm:
+    """
+    Conventional source-terminated 75-ohm composite-video output.
+
+    Placement is derived from the amplifier's op-amp position.
+
+    Signal flow:
+
+        U1 OUT
+          |
+         TP2
+          |
+         R8 75R
+          |
+       VIDEO_OUT
+          |
+         TP3
+          |
+         J6.1
+
+        J6.2 -> AGND
+    """
+
+    layout = HighSpeedOpAmpLayout()
+    opamp = amplifier.opamp
+
+    # --------------------------------------------------------------
+    # Pre-termination measurement point
+    # --------------------------------------------------------------
+
+    p = layout.output_testpoint(
+        opamp
+    )
+
+    pre_termination_testpoint = board.add(
+        make_test_point(
+            "TP2",
+            "AMP_OUT",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    amplifier_output_net.connect(
+        pre_termination_testpoint.pad(1)
+    )
+
+    # --------------------------------------------------------------
+    # 75-ohm source termination resistor
+    # --------------------------------------------------------------
+
+    p = layout.output_resistor(
+        opamp
+    )
+
+    series_resistor = board.add(
+        resistor_0805(
+            "R8",
+            "75R",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    amplifier_output_net.connect(
+        series_resistor.pad(1)
+    )
+
+    # --------------------------------------------------------------
+    # Delivered video output net
+    # --------------------------------------------------------------
+
+    output_net = Net(
+        "VIDEO_OUT"
+    )
+
+    output_net.connect(
+        series_resistor.pad(2)
+    )
+
+    # --------------------------------------------------------------
+    # Post-termination measurement point
+    # --------------------------------------------------------------
+
+    p = layout.final_testpoint(
+        opamp
+    )
+
+    output_testpoint = board.add(
+        make_test_point(
+            "TP3",
+            "VIDEO_OUT",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    output_net.connect(
+        output_testpoint.pad(1)
+    )
+
+    # --------------------------------------------------------------
+    # Output connector
+    # --------------------------------------------------------------
+
+    p = layout.output_connector(
+        opamp
+    )
+
+    connector = board.add(
+        header_1x02(
+            "J6",
+            "VIDEO OUT",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    output_net.connect(
+        connector.pad(1)
+    )
+
+    ground.connect(
+        connector.pad(2)
+    )
+
+    board.add_net(
+        output_net
+    )
+
+    return VideoOutput75Ohm(
+        series_resistor=series_resistor,
+        pre_termination_testpoint=pre_termination_testpoint,
+        output_testpoint=output_testpoint,
+        connector=connector,
+        output_net=output_net,
     )

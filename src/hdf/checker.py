@@ -92,7 +92,9 @@ class ConstraintChecker:
                     ),
                 )
 
-            results.append(result)
+            results.append(
+                result
+            )
 
         return ConstraintReport(
             results=tuple(results)
@@ -116,21 +118,6 @@ class ConstraintChecker:
         board,
         target: str,
     ):
-        """
-        Resolve a constraint target to an absolute board-local position.
-
-        Supported forms:
-
-            U1
-                Component origin.
-
-            R1:1
-                Physical pad number 1.
-
-            U1:-IN
-                Named logical pin.
-        """
-
         if ":" not in target:
             component = self._component_by_ref(
                 board,
@@ -149,13 +136,11 @@ class ConstraintChecker:
             component_ref,
         )
 
-        # First interpret endpoint as a physical pad number.
         if endpoint in component.pads:
             return component.pad_position(
                 endpoint
             )
 
-        # Otherwise interpret it as a logical pin name.
         return component.pin_position(
             endpoint
         )
@@ -185,19 +170,9 @@ class ConstraintChecker:
                 message=str(exc),
             )
 
-        dx = (
-            source_position.x
-            - target_position.x
-        )
-
-        dy = (
-            source_position.y
-            - target_position.y
-        )
-
         distance = hypot(
-            dx,
-            dy,
+            source_position.x - target_position.x,
+            source_position.y - target_position.y,
         )
 
         passed = (
@@ -207,18 +182,16 @@ class ConstraintChecker:
 
         relation = "<=" if passed else ">"
 
-        message = (
-            f"{constraint.component} -> "
-            f"{constraint.target}: "
-            f"{distance:.2f} mm "
-            f"{relation} "
-            f"{constraint.max_distance_mm:.2f} mm"
-        )
-
         return ConstraintResult(
             passed=passed,
             constraint=constraint,
-            message=message,
+            message=(
+                f"{constraint.component} -> "
+                f"{constraint.target}: "
+                f"{distance:.2f} mm "
+                f"{relation} "
+                f"{constraint.max_distance_mm:.2f} mm"
+            ),
         )
 
     def _check_keep_short(
@@ -226,11 +199,51 @@ class ConstraintChecker:
         board,
         constraint: KeepShort,
     ) -> ConstraintResult:
+        matching_tracks = [
+            track
+            for track in board.tracks
+            if track.net == constraint.net
+        ]
+
+        if not matching_tracks:
+            return ConstraintResult(
+                passed=None,
+                constraint=constraint,
+                message=(
+                    f"{constraint.net}: route-length checking "
+                    "deferred until routing exists"
+                ),
+            )
+
+        length = sum(
+            track.length
+            for track in matching_tracks
+        )
+
+        if constraint.max_length_mm is None:
+            return ConstraintResult(
+                passed=True,
+                constraint=constraint,
+                message=(
+                    f"{constraint.net}: "
+                    f"{length:.2f} mm routed"
+                ),
+            )
+
+        passed = (
+            length
+            <= constraint.max_length_mm
+        )
+
+        relation = "<=" if passed else ">"
+
         return ConstraintResult(
-            passed=None,
+            passed=passed,
             constraint=constraint,
             message=(
-                f"{constraint.net}: route-length checking "
-                "deferred until routing exists"
+                f"{constraint.net}: "
+                f"{length:.2f} mm "
+                f"{relation} "
+                f"{constraint.max_length_mm:.2f} mm"
             ),
         )

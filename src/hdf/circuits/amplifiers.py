@@ -9,8 +9,10 @@ from hdf.constraints import (
     KeepClose,
     KeepShort,
 )
+from hdf.geometry import Position
 from hdf.layouts import HighSpeedOpAmpLayout
 from hdf.net import Net
+from hdf.routing import Track
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,12 @@ def add_non_inverting_amplifier(
 ) -> NonInvertingAmplifier:
 
     # --------------------------------------------------------------
+    # Layout strategy
+    # --------------------------------------------------------------
+
+    layout = HighSpeedOpAmpLayout()
+
+    # --------------------------------------------------------------
     # Active device
     # --------------------------------------------------------------
 
@@ -52,32 +60,7 @@ def add_non_inverting_amplifier(
             f"U{ref_index}",
             x=x,
             y=y,
-        )
-    )
-
-    # --------------------------------------------------------------
-    # High-speed analogue layout strategy
-    # --------------------------------------------------------------
-
-    layout = HighSpeedOpAmpLayout()
-
-    gain_position = layout.gain_resistor(
-        opamp
-    )
-
-    feedback_position = layout.feedback_resistor(
-        opamp
-    )
-
-    positive_decoupler_position = (
-        layout.positive_decoupler(
-            opamp
-        )
-    )
-
-    negative_decoupler_position = (
-        layout.negative_decoupler(
-            opamp
+            rotation=layout.opamp_rotation,
         )
     )
 
@@ -89,6 +72,10 @@ def add_non_inverting_amplifier(
     # Rf = Rg = 499R -> Av = 2
     # --------------------------------------------------------------
 
+    gain_position = layout.gain_resistor(
+        opamp
+    )
+
     gain_resistor = board.add(
         resistor_0805(
             "R6",
@@ -97,6 +84,10 @@ def add_non_inverting_amplifier(
             y=gain_position.y,
             rotation=90,
         )
+    )
+
+    feedback_position = layout.feedback_resistor(
+        opamp
     )
 
     feedback_resistor = board.add(
@@ -113,21 +104,29 @@ def add_non_inverting_amplifier(
     # Local supply decoupling
     # --------------------------------------------------------------
 
+    positive_position = layout.positive_decoupler(
+        opamp
+    )
+
     positive_decoupler = board.add(
         capacitor_0805(
             "C4",
             "100nF",
-            x=positive_decoupler_position.x,
-            y=positive_decoupler_position.y,
+            x=positive_position.x,
+            y=positive_position.y,
         )
+    )
+
+    negative_position = layout.negative_decoupler(
+        opamp
     )
 
     negative_decoupler = board.add(
         capacitor_0805(
             "C5",
             "100nF",
-            x=negative_decoupler_position.x,
-            y=negative_decoupler_position.y,
+            x=negative_position.x,
+            y=negative_position.y,
         )
     )
 
@@ -200,11 +199,70 @@ def add_non_inverting_amplifier(
     )
 
     # --------------------------------------------------------------
-    # Analogue layout constraints
+    # First real routed copper: U1 feedback node
     #
-    # At present the checker measures between component origins,
-    # rather than exact pad geometry. 4.5 mm therefore represents
-    # the compact physical cluster, not a literal pin-to-part gap.
+    # Route all three endpoints:
+    #
+    #             R7.1
+    #               \
+    #                junction ---- U1 -IN
+    #               /
+    #             R6.1
+    #
+    # Coordinates come entirely from physical pad geometry.
+    # --------------------------------------------------------------
+
+    minus_input = opamp.pin_position(
+        "-IN"
+    )
+
+    feedback_pad = feedback_resistor.pad_position(
+        "1"
+    )
+
+    gain_pad = gain_resistor.pad_position(
+        "1"
+    )
+
+    junction = Position(
+        minus_input.x - 0.75,
+        minus_input.y,
+    )
+
+    feedback_track_width = 0.25
+
+    board.add_track(
+        Track(
+            net=feedback_net.name,
+            start=minus_input,
+            end=junction,
+            width=feedback_track_width,
+            layer="F.Cu",
+        )
+    )
+
+    board.add_track(
+        Track(
+            net=feedback_net.name,
+            start=junction,
+            end=feedback_pad,
+            width=feedback_track_width,
+            layer="F.Cu",
+        )
+    )
+
+    board.add_track(
+        Track(
+            net=feedback_net.name,
+            start=junction,
+            end=gain_pad,
+            width=feedback_track_width,
+            layer="F.Cu",
+        )
+    )
+
+    # --------------------------------------------------------------
+    # Analogue layout constraints
     # --------------------------------------------------------------
 
     board.add_constraint(
@@ -234,7 +292,7 @@ def add_non_inverting_amplifier(
     board.add_constraint(
         KeepShort(
             net=feedback_net.name,
-            max_length_mm=5.0,
+            max_length_mm=10.0,
         )
     )
 

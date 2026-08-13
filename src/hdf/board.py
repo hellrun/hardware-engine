@@ -1,6 +1,9 @@
-from hdf.net import Net
 from dataclasses import dataclass, field
+
 from hdf.component import Component
+from hdf.net import Net
+from hdf.routing import Track
+
 
 @dataclass(frozen=True)
 class MountingHole:
@@ -8,6 +11,7 @@ class MountingHole:
     x: float
     y: float
     diameter: float = 3.2
+
 
 @dataclass
 class Board:
@@ -17,16 +21,40 @@ class Board:
     layers: int = 2
     origin_x: float = 20.0
     origin_y: float = 20.0
-    mounting_holes: list[MountingHole] = field(default_factory=list)
-    components: list[Component] = field(default_factory=list)
-    nets: list[Net] = field(default_factory=list)
-    constraints: list = field(default_factory=list)
+
+    mounting_holes: list[MountingHole] = field(
+        default_factory=list
+    )
+
+    components: list[Component] = field(
+        default_factory=list
+    )
+
+    nets: list[Net] = field(
+        default_factory=list
+    )
+
+    tracks: list[Track] = field(
+        default_factory=list
+    )
+
+    constraints: list = field(
+        default_factory=list
+    )
 
     def add_net(self, net: Net) -> Net:
-        if any(existing.name == net.name for existing in self.nets):
-            raise ValueError(f"Duplicate net name: {net.name}")
+        if any(
+            existing.name == net.name
+            for existing in self.nets
+        ):
+            raise ValueError(
+                f"Duplicate net name: {net.name}"
+            )
 
-        component_refs = {component.ref for component in self.components}
+        component_refs = {
+            component.ref
+            for component in self.components
+        }
 
         for endpoint in net.endpoints:
             if endpoint.component not in component_refs:
@@ -47,24 +75,101 @@ class Board:
                     f"has no pad {endpoint.pad}"
                 )
 
-        self.nets.append(net)
+        self.nets.append(
+            net
+        )
+
         return net
 
-    def _check(self, x, y):
-        if not (0 <= x <= self.width and 0 <= y <= self.height):
-            raise ValueError(f"Point ({x},{y}) outside board")
+    def add_track(self, track: Track) -> Track:
+        if not any(
+            net.name == track.net
+            for net in self.nets
+        ):
+            raise ValueError(
+                f"Track references unknown net: {track.net}"
+            )
 
-    def add_mounting_hole(self, ref, x, y, diameter=3.2):
-        self._check(x, y)
-        hole = MountingHole(ref, x, y, diameter)
-        self.mounting_holes.append(hole)
+        self._check(
+            track.start.x,
+            track.start.y,
+        )
+
+        self._check(
+            track.end.x,
+            track.end.y,
+        )
+
+        if track.width <= 0:
+            raise ValueError(
+                "Track width must be greater than zero"
+            )
+
+        self.tracks.append(
+            track
+        )
+
+        return track
+
+    def add_constraint(self, constraint):
+        self.constraints.append(
+            constraint
+        )
+
+        return constraint
+
+    def _check(self, x, y):
+        if not (
+            0 <= x <= self.width
+            and 0 <= y <= self.height
+        ):
+            raise ValueError(
+                f"Point ({x},{y}) outside board"
+            )
+
+    def add_mounting_hole(
+        self,
+        ref,
+        x,
+        y,
+        diameter=3.2,
+    ):
+        self._check(
+            x,
+            y,
+        )
+
+        hole = MountingHole(
+            ref,
+            x,
+            y,
+            diameter,
+        )
+
+        self.mounting_holes.append(
+            hole
+        )
+
         return hole
 
     def add(self, component):
-        self._check(component.position.x, component.position.y)
-        if any(c.ref == component.ref for c in self.components):
-            raise ValueError(f"Duplicate reference: {component.ref}")
-        self.components.append(component)
+        self._check(
+            component.position.x,
+            component.position.y,
+        )
+
+        if any(
+            existing.ref == component.ref
+            for existing in self.components
+        ):
+            raise ValueError(
+                f"Duplicate reference: {component.ref}"
+            )
+
+        self.components.append(
+            component
+        )
+
         return component
 
     @property
@@ -74,7 +179,3 @@ class Board:
     @property
     def bottom(self):
         return self.origin_y + self.height
-
-    def add_constraint(self, constraint):
-        self.constraints.append(constraint)
-        return constraint

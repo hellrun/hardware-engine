@@ -1,16 +1,22 @@
 from hdf import Board
 from hdf.circuits import (
+    add_75ohm_video_output,
     add_composite_input_channel,
     add_non_inverting_amplifier,
 )
 from hdf.components import (
+    capacitor_0805,
     header_1x03,
     make_test_point,
 )
 from hdf.net import Net
 
+from layout import LDS2RevALayout
+
 
 def build_board():
+    layout = LDS2RevALayout()
+
     board = Board(
         name="LD-S2 COMPOSITE TAP REV-A1 DEV",
         width=70,
@@ -19,7 +25,7 @@ def build_board():
     )
 
     # --------------------------------------------------------------
-    # Mounting holes
+    # Mechanical
     # --------------------------------------------------------------
 
     for ref, x, y in [
@@ -35,57 +41,82 @@ def build_board():
         )
 
     # --------------------------------------------------------------
-    # Shared board nets
+    # Shared electrical nets
     # --------------------------------------------------------------
 
-    selected_video = Net("SELECTED_VIDEO")
-    amplifier_output = Net("AMPLIFIER_OUTPUT")
+    selected_video = Net(
+        "SELECTED_VIDEO"
+    )
 
-    plus_5v = Net("+5V")
-    minus_5v = Net("-5V")
-    agnd = Net("AGND")
+    amplifier_output = Net(
+        "AMPLIFIER_OUTPUT"
+    )
+
+    plus_5v = Net(
+        "+5V"
+    )
+
+    minus_5v = Net(
+        "-5V"
+    )
+
+    agnd = Net(
+        "AGND"
+    )
 
     # --------------------------------------------------------------
-    # Composite input 1
+    # Input channel 1
+    #
+    # CN13 pin 3
     # --------------------------------------------------------------
+
+    p = layout.input_1
 
     channel1 = add_composite_input_channel(
         board,
         index=1,
         label="CN13-3",
-        x=8,
-        y=39,
+        x=p.x,
+        y=p.y,
         selected_net=selected_video,
     )
 
     # --------------------------------------------------------------
-    # Composite input 2
+    # Input channel 2
+    #
+    # R220 / L203 junction
     # --------------------------------------------------------------
+
+    p = layout.input_2
 
     channel2 = add_composite_input_channel(
         board,
         index=2,
         label="R220-L203",
-        x=8,
-        y=28,
+        x=p.x,
+        y=p.y,
         selected_net=selected_video,
     )
 
     # --------------------------------------------------------------
-    # Composite input 3
+    # Input channel 3
+    #
+    # CN108 pin 1
     # --------------------------------------------------------------
+
+    p = layout.input_3
 
     channel3 = add_composite_input_channel(
         board,
         index=3,
         label="CN108-1",
-        x=8,
-        y=17,
+        x=p.x,
+        y=p.y,
         selected_net=selected_video,
     )
 
     # --------------------------------------------------------------
-    # Input grounds
+    # Input returns
     # --------------------------------------------------------------
 
     agnd.connect(
@@ -101,15 +132,17 @@ def build_board():
     )
 
     # --------------------------------------------------------------
-    # Selected-video test point
+    # Selected-video measurement
     # --------------------------------------------------------------
+
+    p = layout.selected_video
 
     tp1 = board.add(
         make_test_point(
             "TP1",
             "SELECTED_VIDEO",
-            x=39,
-            y=28,
+            x=p.x,
+            y=p.y,
         )
     )
 
@@ -118,14 +151,16 @@ def build_board():
     )
 
     # --------------------------------------------------------------
-    # AD8055 non-inverting gain-2 amplifier
+    # High-speed video amplifier
     # --------------------------------------------------------------
+
+    p = layout.amplifier
 
     amplifier = add_non_inverting_amplifier(
         board,
         ref_index=1,
-        x=50,
-        y=28,
+        x=p.x,
+        y=p.y,
         input_net=selected_video,
         output_net=amplifier_output,
         positive_supply=plus_5v,
@@ -136,37 +171,30 @@ def build_board():
     )
 
     # --------------------------------------------------------------
-    # Amplifier output test point
-    # --------------------------------------------------------------
-
-    tp2 = board.add(
-        make_test_point(
-            "TP2",
-            "AMPLIFIER_OUTPUT",
-            x=61,
-            y=28,
-        )
-    )
-
-    amplifier_output.connect(
-        tp2.pad(1)
-    )
-
-    # --------------------------------------------------------------
-    # Power connector
+    # 75-ohm output stage
     #
-    # J5:
-    #   pin 1 = +5 V
-    #   pin 2 = AGND
-    #   pin 3 = -5 V
+    # Placement is derived from the amplifier by the output circuit.
     # --------------------------------------------------------------
+
+    add_75ohm_video_output(
+        board,
+        amplifier=amplifier,
+        amplifier_output_net=amplifier_output,
+        ground=agnd,
+    )
+
+    # --------------------------------------------------------------
+    # Power entry
+    # --------------------------------------------------------------
+
+    p = layout.power_connector
 
     j5 = board.add(
         header_1x03(
             "J5",
             "+5 / AGND / -5",
-            x=8,
-            y=8,
+            x=p.x,
+            y=p.y,
         )
     )
 
@@ -183,10 +211,54 @@ def build_board():
     )
 
     # --------------------------------------------------------------
-    # Add shared nets to the board
+    # Local bulk supply capacitance
     #
-    # The amplifier's private feedback net is added internally by
-    # add_non_inverting_amplifier().
+    # 0805 remains a development footprint.
+    # Actual parts will be selected before manufacturing freeze.
+    # --------------------------------------------------------------
+
+    p = layout.positive_bulk
+
+    c6 = board.add(
+        capacitor_0805(
+            "C6",
+            "10uF",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    plus_5v.connect(
+        c6.pad(1)
+    )
+
+    agnd.connect(
+        c6.pad(2)
+    )
+
+    p = layout.negative_bulk
+
+    c7 = board.add(
+        capacitor_0805(
+            "C7",
+            "10uF",
+            x=p.x,
+            y=p.y,
+        )
+    )
+
+    minus_5v.connect(
+        c7.pad(1)
+    )
+
+    agnd.connect(
+        c7.pad(2)
+    )
+
+    # --------------------------------------------------------------
+    # Register shared nets
+    #
+    # Private circuit nets are registered by their constructors.
     # --------------------------------------------------------------
 
     board.add_net(

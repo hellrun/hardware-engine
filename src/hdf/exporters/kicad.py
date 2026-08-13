@@ -15,6 +15,49 @@ class KiCadPCBExporter:
         dest.write_text(self.render(board), encoding="utf-8")
         return dest
 
+    def track(
+      self,
+      board,
+      track,
+      net_ids,
+    ):  
+      if track.net not in net_ids:
+          raise ValueError(
+              f"Track references unknown net: {track.net}"
+          )
+
+      net_id = net_ids[
+          track.net
+      ]
+
+      start_x = (
+          board.origin_x
+          + track.start.x
+      )
+
+      start_y = (
+          board.origin_y
+          + track.start.y
+      )
+
+      end_x = (
+          board.origin_x
+          + track.end.x
+      )
+
+      end_y = (
+          board.origin_y
+          + track.end.y
+      )
+
+      return f'''  (segment
+      (start {f(start_x)} {f(start_y)})
+      (end {f(end_x)} {f(end_y)})
+      (width {f(track.width)})
+      (layer "{track.layer}")
+      (net {net_id})
+    )'''
+
     def render(self, board):
         net_lookup = {}
 
@@ -24,6 +67,14 @@ class KiCadPCBExporter:
                     net_id,
                     net.name,
                 )
+
+        net_ids = {
+          net.name: net_id
+          for net_id, net in enumerate(
+              board.nets,
+              start=1,
+          )
+        }        
 
         net_definitions = ['  (net 0 "")']
 
@@ -42,6 +93,11 @@ class KiCadPCBExporter:
         items += [
             self.component(board, c, net_lookup)
             for c in board.components
+        ]
+
+        items += [
+            self.track(board, track, net_ids)
+            for track in board.tracks
         ]
 
         return f'''(kicad_pcb

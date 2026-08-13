@@ -1,3 +1,5 @@
+Hardware Engine does not replace engineering. It captures and reuses engineering decisions.
+
 Python Circuit Description
             │
             ▼
