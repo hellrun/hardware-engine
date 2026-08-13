@@ -3,7 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import hypot
 
-from hdf.constraints import KeepClose, KeepShort
+from hdf.constraints import (
+    KeepClose,
+    KeepShort,
+)
 
 
 @dataclass(frozen=True)
@@ -54,17 +57,26 @@ class ConstraintReport:
 
 
 class ConstraintChecker:
-    def check(self, board) -> ConstraintReport:
+    def check(
+        self,
+        board,
+    ) -> ConstraintReport:
         results = []
 
         for constraint in board.constraints:
-            if isinstance(constraint, KeepClose):
+            if isinstance(
+                constraint,
+                KeepClose,
+            ):
                 result = self._check_keep_close(
                     board,
                     constraint,
                 )
 
-            elif isinstance(constraint, KeepShort):
+            elif isinstance(
+                constraint,
+                KeepShort,
+            ):
                 result = self._check_keep_short(
                     board,
                     constraint,
@@ -75,7 +87,7 @@ class ConstraintChecker:
                     passed=None,
                     constraint=constraint,
                     message=(
-                        f"Unsupported constraint type: "
+                        "Unsupported constraint type: "
                         f"{type(constraint).__name__}"
                     ),
                 )
@@ -86,7 +98,11 @@ class ConstraintChecker:
             results=tuple(results)
         )
 
-    def _component_by_ref(self, board, ref):
+    def _component_by_ref(
+        self,
+        board,
+        ref,
+    ):
         for component in board.components:
             if component.ref == ref:
                 return component
@@ -95,60 +111,101 @@ class ConstraintChecker:
             f"Unknown component reference: {ref}"
         )
 
-    def _target_component_ref(self, target: str) -> str:
-        # Targets currently look like:
-        #
-        # U1:-IN
-        # U1:+VS
-        #
-        # For v1 of the checker we measure against the component
-        # placement origin. Exact pin geometry will be introduced
-        # later.
+    def _target_position(
+        self,
+        board,
+        target: str,
+    ):
+        """
+        Resolve a constraint target to an absolute board-local position.
 
-        return target.split(":", 1)[0]
+        Supported forms:
+
+            U1
+                Component origin.
+
+            R1:1
+                Physical pad number 1.
+
+            U1:-IN
+                Named logical pin.
+        """
+
+        if ":" not in target:
+            component = self._component_by_ref(
+                board,
+                target,
+            )
+
+            return component.position
+
+        component_ref, endpoint = target.split(
+            ":",
+            1,
+        )
+
+        component = self._component_by_ref(
+            board,
+            component_ref,
+        )
+
+        # First interpret endpoint as a physical pad number.
+        if endpoint in component.pads:
+            return component.pad_position(
+                endpoint
+            )
+
+        # Otherwise interpret it as a logical pin name.
+        return component.pin_position(
+            endpoint
+        )
 
     def _check_keep_close(
         self,
         board,
         constraint: KeepClose,
     ) -> ConstraintResult:
-
         component = self._component_by_ref(
             board,
             constraint.component,
         )
 
-        target_ref = self._target_component_ref(
-            constraint.target
-        )
+        source_position = component.position
 
-        target = self._component_by_ref(
-            board,
-            target_ref,
-        )
+        try:
+            target_position = self._target_position(
+                board,
+                constraint.target,
+            )
+
+        except ValueError as exc:
+            return ConstraintResult(
+                passed=False,
+                constraint=constraint,
+                message=str(exc),
+            )
 
         dx = (
-            component.position.x
-            - target.position.x
+            source_position.x
+            - target_position.x
         )
 
         dy = (
-            component.position.y
-            - target.position.y
+            source_position.y
+            - target_position.y
         )
 
-        distance = hypot(dx, dy)
+        distance = hypot(
+            dx,
+            dy,
+        )
 
         passed = (
             distance
             <= constraint.max_distance_mm
         )
 
-        relation = (
-            "<="
-            if passed
-            else ">"
-        )
+        relation = "<=" if passed else ">"
 
         message = (
             f"{constraint.component} -> "
@@ -169,16 +226,11 @@ class ConstraintChecker:
         board,
         constraint: KeepShort,
     ) -> ConstraintResult:
-
-        # We deliberately do not estimate routed length from a
-        # ratsnest. KeepShort should ultimately measure actual
-        # generated copper, not straight-line guesses.
-
         return ConstraintResult(
             passed=None,
             constraint=constraint,
             message=(
                 f"{constraint.net}: route-length checking "
-                f"deferred until routing exists"
+                "deferred until routing exists"
             ),
         )

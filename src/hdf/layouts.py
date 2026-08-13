@@ -26,7 +26,7 @@ class HighSpeedOpAmpLayout:
     Distances are measured between component placement origins.
     """
 
-    feedback_offset_x: float = 4.0
+    feedback_offset_x: float = -1.5
     gain_offset_x: float = -4.0
     gain_offset_y: float = 3.5
     positive_decoupler_offset_y: float = -4.0

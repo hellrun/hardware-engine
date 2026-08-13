@@ -11,6 +11,10 @@ def resistor_0805(ref, value, *, x, y, rotation=0, layer=BoardLayer.FRONT, field
         layer=layer,
         kind="resistor_0805",
         pads=("1", "2"),
+        pad_geometry={
+            "1": (-0.95, 0.0),
+            "2": (0.95, 0.0),
+        },
         fields=fields or {},
     )
 
@@ -24,5 +28,9 @@ def capacitor_0805(ref, value, *, x, y, rotation=0, layer=BoardLayer.FRONT, fiel
         layer=layer,
         kind="capacitor_0805",
         pads=("1", "2"),
+        pad_geometry={
+            "1": (-0.95, 0.0),
+            "2": (0.95, 0.0),
+        },
         fields=fields or {},
     )
