@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
+from math import hypot
 
 from hdf.component import Component
+from hdf.geometry import Position
 from hdf.net import Net, PadRef
-from hdf.routing import Track
+from hdf.routing import Path, Track
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,68 @@ class Board:
     constraints: list = field(
         default_factory=list
     )
+
+    def closest_endpoint(
+        self,
+        net: Net | str,
+        reference: Position,
+        *,
+        exclude: tuple[PadRef, ...] = (),
+    ) -> PadRef:
+        """
+        Return the endpoint on a net whose physical pad position is
+        closest to the supplied reference position.
+
+        Endpoints listed in exclude are ignored.
+        """
+
+        endpoints = self.endpoints_for(
+            net
+        )
+
+        candidates = [
+            endpoint
+            for endpoint in endpoints
+            if endpoint not in exclude
+        ]
+
+        if not candidates:
+            net_name = (
+                net
+                if isinstance(net, str)
+                else net.name
+            )
+
+            raise ValueError(
+                f"No candidate endpoints available on net "
+                f"{net_name}"
+            )
+
+        def position_for(endpoint):
+            component = next(
+                component
+                for component in self.components
+                if component.ref == endpoint.component
+            )
+
+            return component.pad_position(
+                endpoint.pad
+            )
+
+        def distance(endpoint):
+            position = position_for(
+                endpoint
+            )
+
+            return hypot(
+                position.x - reference.x,
+                position.y - reference.y,
+            )
+
+        return min(
+            candidates,
+            key=distance,
+        )
 
     def add_net(self, net: Net) -> Net:
         if any(
@@ -191,6 +255,25 @@ class Board:
         )
 
         return track
+
+    def add_path(
+        self,
+        path: Path,
+    ) -> Path:
+        if not any(
+            net.name == path.net
+            for net in self.nets
+        ):
+            raise ValueError(
+                f"Path references unknown net: {path.net}"
+            )
+
+        for segment in path.segments:
+            self.add_track(
+                segment
+            )
+
+        return path
 
     def add_constraint(
         self,

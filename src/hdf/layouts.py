@@ -34,11 +34,11 @@ class HighSpeedOpAmpLayout:
     gain_offset_x: float = -4.5
     gain_offset_y: float = 3.0
 
-    feedback_offset_x: float = -1.5
-    feedback_offset_y: float = 0.0
+    feedback_offset_x: float = 0.0
+    feedback_offset_y: float = -3.0
 
     # Local decoupling
-    positive_decoupler_offset_x: float = 0.0
+    positive_decoupler_offset_x: float = 3.5
     positive_decoupler_offset_y: float = -4.0
 
     negative_decoupler_offset_x: float = 0.0

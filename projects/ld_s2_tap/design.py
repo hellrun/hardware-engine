@@ -283,4 +283,15 @@ def build_board():
         c7.pad(2)
     )
 
+    from hdf.routers import PowerRouter
+
+    PowerRouter().route(
+        board,
+        opamp=amplifier.opamp,
+        positive_cap=amplifier.positive_decoupler,
+        negative_cap=amplifier.negative_decoupler,
+        positive_connector=j5.pad(1),
+        negative_connector=j5.pad(3),
+    )
+
     return board

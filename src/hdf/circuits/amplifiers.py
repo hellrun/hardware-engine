@@ -95,7 +95,7 @@ def add_non_inverting_amplifier(
             feedback_resistance,
             x=feedback_position.x,
             y=feedback_position.y,
-            rotation=90,
+            rotation=0,
         )
     )
 

@@ -951,7 +951,7 @@
   )
   (footprint "Resistor_SMD:R_0805_2012Metric"
     (layer "F.Cu")
-    (at 61.5 48 90)
+    (at 63 45 0)
 
     (property "Reference" "R7"
       (at 0 -1.65)
@@ -992,7 +992,7 @@
   )
   (footprint "Capacitor_SMD:C_0805_2012Metric"
     (layer "F.Cu")
-    (at 63 44 0)
+    (at 66.5 44 0)
 
     (property "Reference" "C4"
       (at 0 -1.65)
@@ -1357,7 +1357,7 @@
     )
   (segment
       (start 59.775 47.365)
-      (end 61.5 47.05)
+      (end 62.05 45)
       (width 0.25)
       (layer "F.Cu")
       (net 15)
@@ -1396,5 +1396,61 @@
       (width 0.4)
       (layer "F.Cu")
       (net 16)
+    )
+  (segment
+      (start 27 25)
+      (end 65.55 25)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 3)
+    )
+  (segment
+      (start 65.55 25)
+      (end 65.55 44)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 3)
+    )
+  (segment
+      (start 65.55 44)
+      (end 65.55 47.365)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 3)
+    )
+  (segment
+      (start 65.55 47.365)
+      (end 65.475 47.365)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 3)
+    )
+  (segment
+      (start 27 30.08)
+      (end 62.05 30.08)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 4)
+    )
+  (segment
+      (start 62.05 30.08)
+      (end 62.05 52)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 4)
+    )
+  (segment
+      (start 62.05 52)
+      (end 62.05 49.905)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 4)
+    )
+  (segment
+      (start 62.05 49.905)
+      (end 60.525 49.905)
+      (width 0.5)
+      (layer "F.Cu")
+      (net 4)
     )
 )
